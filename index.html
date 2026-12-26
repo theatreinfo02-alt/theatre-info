@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Théâtre Info</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --sarcelle-fonce: #033E3E;
+      --sarcelle-clair: #008080;
+      --orange-vif: #FF6B00;
+      --orange-clair: #FFA000;
+      --rouge-actu: #B80000;
+      --texte: #1A1A1A;
+      --gris-texte: #555555;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #E0E4E8; display: flex; justify-content: center; min-height: 100vh; color: var(--texte); }
+    .app-container { width: 100%; max-width: 480px; background: #FFF; min-height: 100vh; display: flex; flex-direction: column; position: relative; padding-bottom: 80px; box-shadow: 0 0 20px rgba(0,0,0,0.15); }
+
+    /* Connexion */
+    #googleGate { position: fixed; inset: 0; background: linear-gradient(135deg, var(--sarcelle-fonce), var(--sarcelle-clair)); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; color: #FFF; }
+    .gate-card { background: rgba(255,255,255,0.12); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.22); border-radius: 20px; padding: 26px 20px; max-width: 380px; width: 100%; }
+    .btn-google { background: #FFF; color: #333; border: none; border-radius: 30px; padding: 13px 18px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 14px; width: 100%; justify-content: center; }
+    .btn-google img { width: 20px; height: 20px; }
+    .divider { display: flex; align-items: center; margin: 14px 0; font-size: 11px; color: #E0F7FA; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.3); }
+    .divider span { padding: 0 10px; font-weight: 700; }
+    .auth-stack { display: flex; flex-direction: column; gap: 10px; }
+    .auth-input, .phone-prefix { border: none; border-radius: 12px; padding: 11px 14px; font-size: 14px; outline: none; color: #1A1A1A; background: #FFF; }
+    .phone-row { display: flex; gap: 8px; }
+    .phone-prefix { width: 78px; text-align: center; font-weight: 700; background: rgba(255,255,255,0.22); color: #FFF; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-orange { background: linear-gradient(90deg, var(--orange-vif), var(--orange-clair)); color: #FFF; border: none; border-radius: 30px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+    /* Header */
+    header { background: linear-gradient(135deg, var(--sarcelle-fonce) 0%, var(--sarcelle-clair) 100%); color: #FFF; padding: 14px 14px 18px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .header-title { text-align: center; flex: 1; }
+    .header-title h1 { font-size: 17px; font-weight: 800; line-height: 1.15; }
+    .header-title h1 span { display: block; color: var(--orange-clair); font-size: 19px; }
+    .header-title p { font-size: 11px; font-style: italic; margin-top: 3px; color: #E0F7FA; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .btn-help { background: var(--orange-vif); color: #FFF; border: none; border-radius: 999px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .user-avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--orange-clair); cursor: pointer; background: var(--orange-vif); display: flex; align-items: center; justify-content: center; color: #FFF; font-weight: 800; font-size: 13px; overflow: hidden; }
+
+    /* Search & Filter */
+    .search-box { padding: 12px 16px 6px; display: flex; flex-direction: column; gap: 8px; }
+    .search-input-wrap { background: #EFEFF4; border-radius: 25px; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+    .search-input-wrap i { color: var(--sarcelle-clair); }
+    .search-input-wrap input { border: none; background: transparent; width: 100%; font-size: 14px; outline: none; }
+    .region-filter { width: 100%; padding: 8px 12px; border-radius: 12px; border: 1px solid #E0E0E0; font-size: 12px; font-weight: 700; color: var(--sarcelle-fonce); background: #FAFAFA; }
+
+    /* Banner */
+    .carousel-wrapper { padding: 6px 16px; }
+    .banner { background: linear-gradient(135deg, #022B2B 0%, var(--sarcelle-fonce) 55%, var(--sarcelle-clair) 100%); border-radius: 16px; height: 148px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 0 18px 0 44px; color: #FFF; }
+    .curtain-left { position: absolute; top: 0; bottom: 0; left: 0; width: 34px; background: repeating-linear-gradient(90deg, #8B0000 0px, #C90000 6px, #600000 12px); border-right: 3px solid var(--orange-clair); border-bottom-right-radius: 24px; }
+    .curtain-tie { position: absolute; left: 0; top: 56%; width: 36px; height: 7px; background: linear-gradient(90deg, #FFD700, #FF8C00); border-radius: 4px; }
+    .banner-content h2 { font-size: 18px; font-weight: 800; line-height: 1.15; }
+    .banner-content h2 span { color: var(--orange-clair); display: block; }
+    .banner-content p { font-size: 11px; margin-top: 6px; color: #E0F2F1; }
+
+    /* Quick Grid */
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 16px 14px; }
+    .grid-btn { border: none; border-radius: 14px; padding: 11px 4px; color: #FFF; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.12); }
+    .grid-btn i { font-size: 18px; }
+    .grid-btn span { font-size: 10px; font-weight: 700; }
+    .btn-actu { background: var(--rouge-actu); }
+    .btn-spec { background: linear-gradient(135deg, var(--orange-vif), var(--orange-clair)); }
+    .btn-annu { background: linear-gradient(135deg, var(--sarcelle-fonce), var(--sarcelle-clair)); }
+    .btn-pub { background: linear-gradient(135deg, #E65100, #FF9800); }
+
+    /* Sections & Cards */
+    .section-bar { background: linear-gradient(90deg, var(--sarcelle-fonce), var(--sarcelle-clair)); color: #FFF; margin: 0 16px; padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .content-area { padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .news-card { background: #FFF; border: 1px solid #EAEAEA; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .badges-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+    .badge-type { background: #FCE4EC; color: var(--rouge-actu); }
+    .badge-reg { background: #FFF3E0; color: #E65100; }
+    .badge-esp { background: #E0F2F1; color: var(--sarcelle-fonce); cursor: pointer; }
+    .pub-img, .pub-video { width: 100%; max-height: 280px; object-fit: cover; border-radius: 8px; background: #000; pointer-events: auto; }
+    .pub-img { cursor: zoom-in; }
+
+    /* Metrics & Actions */
+    .metrics-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--gris-texte); padding-top: 4px; }
+    .pub-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 8px; border-top: 1px solid #F0F0F0; }
+    .btn-mini { border: 1px solid #E0E0E0; background: #FAFAFA; color: var(--texte); padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-mini.liked { background: #FFF3E0; border-color: var(--orange-vif); color: var(--orange-vif); }
+    .btn-wa { background: #25D366; color: #FFF; border: none; padding: 6px 11px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
+    .btn-del { background: #FFF0F0; color: var(--rouge-actu); border: 1px solid #FFCCCC; padding: 6px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* Comments */
+    .comments-box { display: none; background: #F8FAFC; border-radius: 10px; padding: 10px; border: 1px solid #ECEFF1; margin-top: 4px; }
+    .comments-box.open { display: block; }
+    .comment-item { font-size: 12px; padding: 5px 0; border-bottom: 1px dashed #E0E0E0; }
+    .comment-form { display: flex; gap: 6px; margin-top: 8px; }
+    .comment-form input { flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid #CCC; font-size: 12px; }
+    .comment-form button { background: var(--sarcelle-fonce); color: #FFF; border: none; border-radius: 8px; padding: 0 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* Espaces / Bio */
+    .space-card { background: #FFF; border-left: 4px solid var(--sarcelle-clair); border-top: 1px solid #EAEAEA; border-right: 1px solid #EAEAEA; border-bottom: 1px solid #EAEAEA; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .space-bio { font-size: 12px; color: var(--gris-texte); line-height: 1.45; }
+
+    /* Forms & Views */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    .form-card { background: #FAFAFA; border: 1px solid #E0E0E0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--sarcelle-fonce); }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px; border: 1px solid #CCC; border-radius: 8px; font-size: 13px; background: #FFF; }
+    .submit-btn { width: 100%; background: linear-gradient(90deg, var(--orange-vif), var(--orange-clair)); color: #FFF; border: none; padding: 11px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .file-drop-box { border: 2px dashed var(--sarcelle-clair); background: #F0FAFA; border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; }
+    .progress-wrap { display: none; width: 100%; background: #E0E0E0; border-radius: 8px; height: 8px; margin-top: 8px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--orange-vif); transition: width 0.2s; }
+
+    /* Modals */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-card { background: #FFF; color: var(--texte); border-radius: 16px; padding: 18px; width: 100%; max-width: 400px; position: relative; }
+    .modal-close { position: absolute; top: 12px; right: 12px; background: #EFEFF4; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; z-index: 2; }
+    .contact-btn { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #FFF; font-weight: 700; font-size: 13px; margin-top: 8px; }
+    .contact-info { background: var(--sarcelle-fonce); }
+    .contact-pub { background: var(--orange-vif); }
+
+    /* Bottom Nav */
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #FFF; border-top: 1px solid #E0E0E0; display: flex; justify-content: space-around; padding: 8px 0; z-index: 100; }
+    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--gris-texte); font-size: 10px; font-weight: 700; cursor: pointer; }
+    .nav-item.active { color: var(--orange-vif); }
+  </style>
+</head>
+<body>
+
+  <!-- CONNEXION -->
+  <div id="googleGate">
+    <div class="gate-card">
+      <svg viewBox="0 0 120 110" width="76" height="68" style="margin-bottom:8px;">
+        <g transform="rotate(-10 42 52)">
+          <path d="M16,16 C30,10 54,10 66,16 L66,48 C66,72 52,86 41,90 C30,86 16,72 16,48 Z" fill="#FFA000" stroke="#FFF" stroke-width="2"/>
+          <path d="M25,36 Q31,30 37,36" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M45,36 Q51,30 57,36" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M27,54 Q41,72 55,54 Z" fill="#033E3E"/>
+        </g>
+        <g transform="rotate(10 78 58)">
+          <path d="M52,22 C66,16 90,16 102,22 L102,54 C102,78 88,92 77,96 C66,92 52,78 52,54 Z" fill="#FFF" stroke="#033E3E" stroke-width="2"/>
+          <path d="M61,40 Q67,45 73,40" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M81,40 Q87,45 93,40" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M63,72 Q77,58 91,72" fill="none" stroke="#033E3E" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <h2 style="font-size:21px; font-weight:800;">THÉÂTRE <span style="color:#FFA000;">INFO</span></h2>
+      <p style="font-size:12px; margin-top:6px; color:#E0F7FA;">Connectez-vous pour suivre les spectacles, régions et ARCOTS.</p>
+
+      <button type="button" class="btn-google" id="btnGoogleLogin">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+        Continuer avec Google (Admin / Membre)
+      </button>
+
+      <div class="divider"><span>OU NOM & PRÉNOM / TÉLÉPHONE</span></div>
+
+      <div class="auth-stack">
+        <input type="text" id="fullNameInput" class="auth-input" placeholder="Nom et prénom (ex: Moussa Diop)" />
+        <div class="phone-row">
+          <input type="text" id="phonePrefix" class="phone-prefix" value="+221" />
+          <input type="tel" id="phoneNumber" class="auth-input" style="flex:1;" placeholder="77 000 00 00" />
+        </div>
+        <button type="button" class="btn-orange" id="btnDirectEntry">
+          <i class="fa-solid fa-right-to-bracket"></i> Entrer sur l'application
+        </button>
+      </div>
+      <p id="authError" style="color:#FFD54F; font-size:12px; margin-top:10px; word-break:break-word;"></p>
+    </div>
+  </div>
+
+  <!-- MODALE PLACE DE PUB / NDIARIN -->
+  <div id="helpModal" class="modal-overlay" onclick="closeHelpModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <button type="button" class="modal-close" onclick="closeHelpModal()"><i class="fa-solid fa-xmark"></i></button>
+      <h3 style="color:var(--sarcelle-fonce); margin-bottom:6px;"><i class="fa-solid fa-bullhorn" style="color:var(--orange-vif);"></i> Place de Pub & Contacts</h3>
+      <p style="font-size:12px; color:var(--gris-texte);">Accès direct à la rédaction et à la régie publicitaire.</p>
+
+      <a id="linkContactInfo" class="contact-btn contact-info" href="https://wa.me/221775565859" target="_blank" rel="noopener">
+        <span><i class="fa-brands fa-whatsapp"></i> Mouhamed Mbaye Garmi (Infos)</span>
+        <span>77 556 58 59</span>
+      </a>
+      <a id="linkContactPub" class="contact-btn contact-pub" href="https://wa.me/221768287858" target="_blank" rel="noopener">
+        <span><i class="fa-brands fa-whatsapp"></i> Babacar Diaw (Pub)</span>
+        <span>76 828 78 58</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- MODALE PHOTO -->
+  <div id="photoModal" class="modal-overlay" onclick="closePhotoModal()">
+    <div style="text-align:center; max-width:95vw;" onclick="event.stopPropagation()">
+      <button type="button" class="modal-close" style="position:fixed; top:16px; right:16px;" onclick="closePhotoModal()"><i class="fa-solid fa-xmark"></i></button>
+      <img id="modalImg" src="" alt="Affiche" style="max-width:100%; max-height:82vh; border-radius:12px; object-fit:contain;" />
+      <p id="modalCaption" style="color:#FFF; font-size:13px; margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <!-- APPLICATION -->
+  <div class="app-container" id="mainApp" style="display:none;">
+    <header>
+      <svg viewBox="0 0 120 110" width="54" height="48">
+        <g transform="rotate(-10 42 52)">
+          <path d="M16,16 C30,10 54,10 66,16 L66,48 C66,72 52,86 41,90 C30,86 16,72 16,48 Z" fill="#FFA000" stroke="#FFF" stroke-width="2"/>
+          <path d="M25,36 Q31,30 37,36" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M45,36 Q51,30 57,36" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M27,54 Q41,72 55,54 Z" fill="#033E3E"/>
+        </g>
+        <g transform="rotate(10 78 58)">
+          <path d="M52,22 C66,16 90,16 102,22 L102,54 C102,78 88,92 77,96 C66,92 52,78 52,54 Z" fill="#FFF" stroke="#033E3E" stroke-width="2"/>
+          <path d="M61,40 Q67,45 73,40" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M81,40 Q87,45 93,40" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M63,72 Q77,58 91,72" fill="none" stroke="#033E3E" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div class="header-title">
+        <h1>THÉÂTRE <span>INFO</span></h1>
+        <p>Le théâtre, notre culture !</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="headerAdminBtn" class="btn-help" style="display:none; background:#1B5E20;" onclick="switchTab('compte')"><i class="fa-solid fa-plus"></i> Publier</button>
+        <button type="button" class="btn-help" onclick="openHelpModal()"><i class="fa-solid fa-bullhorn"></i> Place de Pub</button>
+        <div id="headerUserBadge" class="user-avatar" onclick="switchTab('compte')"><i class="fa-solid fa-user"></i></div>
+      </div>
+    </header>
+
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Rechercher spectacle, ARCOTS, région..." oninput="renderAll()" />
+      </div>
+      <select id="regionFilter" class="region-filter" onchange="renderAll()">
+        <option value="">Toutes les régions (14 régions)</option>
+        <option>Dakar</option><option>Thiès</option><option>Diourbel</option><option>Saint-Louis</option>
+        <option>Kaolack</option><option>Fatick</option><option>Kaffrine</option><option>Louga</option>
+        <option>Matam</option><option>Tambacounda</option><option>Kédougou</option><option>Kolda</option>
+        <option>Sédhiou</option><option>Ziguinchor</option><option>National</option>
+      </select>
+    </div>
+
+    <!-- ACCUEIL -->
+    <div id="view-accueil" class="tab-view active">
+      <div class="carousel-wrapper">
+        <div class="banner">
+          <div class="curtain-left"></div>
+          <div class="curtain-tie"></div>
+          <div class="banner-content">
+            <h2>Spectacles <span>de l'année</span></h2>
+            <p>Infos • Régions • ARCOTS</p>
+          </div>
+          <svg viewBox="0 0 120 110" width="82" height="74">
+            <g transform="rotate(-10 42 52)">
+              <path d="M16,16 C30,10 54,10 66,16 L66,48 C66,72 52,86 41,90 C30,86 16,72 16,48 Z" fill="#FFA000" stroke="#FFF" stroke-width="2"/>
+              <path d="M25,36 Q31,30 37,36" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M45,36 Q51,30 57,36" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M27,54 Q41,72 55,54 Z" fill="#033E3E"/>
+            </g>
+            <g transform="rotate(10 78 58)">
+              <path d="M52,22 C66,16 90,16 102,22 L102,54 C102,78 88,92 77,96 C66,92 52,78 52,54 Z" fill="#FFF" stroke="#033E3E" stroke-width="2"/>
+              <path d="M61,40 Q67,45 73,40" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M81,40 Q87,45 93,40" fill="none" stroke="#033E3E" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M63,72 Q77,58 91,72" fill="none" stroke="#033E3E" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button type="button" class="grid-btn btn-actu" onclick="switchTab('infos')"><i class="fa-regular fa-newspaper"></i><span>Infos</span></button>
+        <button type="button" class="grid-btn btn-spec" onclick="switchTab('evenements')"><i class="fa-regular fa-calendar-days"></i><span>Spectacles</span></button>
+        <button type="button" class="grid-btn btn-annu" onclick="switchTab('espaces')"><i class="fa-solid fa-location-dot"></i><span>ARCOTS</span></button>
+        <button type="button" class="grid-btn btn-pub" onclick="openHelpModal()"><i class="fa-solid fa-bullhorn"></i><span>Pour Pub</span></button>
+      </div>
+
+      <div class="section-bar">
+        <span><i class="fa-solid fa-star" style="color:var(--orange-clair);"></i> À la Une (Infos & Spectacles)</span>
+        <span id="uneCount" style="font-size:11px;">0</span>
+      </div>
+      <div class="content-area" id="uneFeed"></div>
+    </div>
+
+    <!-- INFOS -->
+    <div id="view-infos" class="tab-view">
+      <div class="section-bar" style="margin-top:8px;"><span>Actualités & Infos</span></div>
+      <div class="content-area" id="infosFeed"></div>
+    </div>
+
+    <!-- SPECTACLES -->
+    <div id="view-evenements" class="tab-view">
+      <div class="section-bar" style="margin-top:8px;"><span>Spectacles de l'année</span></div>
+      <div class="content-area" id="eventsFeed"></div>
+    </div>
+
+    <!-- ESPACES & ARCOTS -->
+    <div id="view-espaces" class="tab-view">
+      <div class="section-bar" style="margin-top:8px;"><span>Espaces Théâtre & ARCOTS (Bio)</span></div>
+      <div class="content-area" id="espacesFeed"></div>
+    </div>
+
+    <!-- COMPTE & ADMIN -->
+    <div id="view-compte" class="tab-view">
+      <div class="content-area">
+        <div class="form-card" style="text-align:center;">
+          <h3 id="profileName">Utilisateur</h3>
+          <p id="profileContact" style="font-size:12px; color:#666; margin:4px 0 10px;"></p>
+          <p id="adminStatusTag" style="font-size:11px; font-weight:700; margin-bottom:10px;"></p>
+          <button type="button" id="btnLogout" style="background:var(--rouge-actu); color:#FFF; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Se déconnecter</button>
+        </div>
+
+        <!-- PANNEAU ADMIN -->
+        <div id="adminBox" style="display:none;">
+          <div class="form-card" style="border-left:4px solid var(--orange-vif);">
+            <h3 style="color:var(--sarcelle-fonce); margin-bottom:10px;"><i class="fa-solid fa-crown" style="color:var(--orange-vif);"></i> Espace Admin : Publier Photo / Vidéo</h3>
+            <form id="publishForm">
+              <div class="form-group">
+                <label>Catégorie</label>
+                <select id="pubType">
+                  <option value="spectacle">Spectacle</option>
+                  <option value="actualite">Actualité / Info</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Région</label>
+                <select id="pubRegion">
+                  <option>Dakar</option><option>Thiès</option><option>Diourbel</option><option>Saint-Louis</option>
+                  <option>Kaolack</option><option>Fatick</option><option>Kaffrine</option><option>Louga</option>
+                  <option>Matam</option><option>Tambacounda</option><option>Kédougou</option><option>Kolda</option>
+                  <option>Sédhiou</option><option>Ziguinchor</option><option>National</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Espace / ARCOTS</label>
+                <input type="text" id="pubSpace" required placeholder="Ex: Grand Théâtre, ARCOTS Yeumbeul..." />
+              </div>
+              <div class="form-group">
+                <label>Titre</label>
+                <input type="text" id="pubTitle" required placeholder="Titre du spectacle ou de l'info" />
+              </div>
+              <div class="form-group">
+                <label>Description / Date & lieu</label>
+                <textarea id="pubDesc" rows="2" required placeholder="Date, heure, lieu..."></textarea>
+              </div>
+
+              <!-- UPLOAD PHOTO / VIDÉO DIRECT -->
+              <div class="form-group">
+                <label>Photo ou Vidéo (depuis téléphone / PC)</label>
+                <label for="pubFile" class="file-drop-box">
+                  <i class="fa-solid fa-photo-film" style="font-size:22px; color:var(--sarcelle-clair);"></i>
+                  <div id="fileLabelText" style="font-size:12px; font-weight:700; color:var(--sarcelle-fonce); margin-top:4px;">
+                    Appuyez ici pour choisir une Photo ou Vidéo
+                  </div>
+                </label>
+                <input type="file" id="pubFile" accept="image/*,video/*" style="display:none;" />
+                <div class="progress-wrap" id="uploadProgressWrap">
+                  <div class="progress-bar" id="uploadProgressBar"></div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Ou lien URL direct (optionnel)</label>
+                <input type="url" id="pubUrl" placeholder="https://..." />
+              </div>
+
+              <button type="submit" id="btnSubmitPub" class="submit-btn">Publier maintenant</button>
+            </form>
+          </div>
+
+          <!-- PROGRAMMER PLACE DE PUB (INFOS & PUB) -->
+          <div class="form-card" style="border-left:4px solid var(--orange-vif);">
+            <h3 style="color:var(--sarcelle-fonce); margin-bottom:10px;"><i class="fa-solid fa-sliders" style="color:var(--orange-vif);"></i> Programmer Place de Pub (Infos & Pub)</h3>
+            <form id="contactForm">
+              <div class="form-group">
+                <label>Ki yor Infos (Tour / Ndiarin)</label>
+                <input type="text" id="cfgInfoName" required placeholder="Ex: Mouhamed Mbaye Garmi" />
+              </div>
+              <div class="form-group">
+                <label>Nimero Infos (WhatsApp)</label>
+                <input type="tel" id="cfgInfoPhone" required placeholder="Ex: 77 556 58 59" />
+              </div>
+              <div class="form-group">
+                <label>Ki yor Pub (Place de Pub)</label>
+                <input type="text" id="cfgPubName" required placeholder="Ex: Babacar Diaw" />
+              </div>
+              <div class="form-group">
+                <label>Nimero Pub (WhatsApp)</label>
+                <input type="tel" id="cfgPubPhone" required placeholder="Ex: 76 828 78 58" />
+              </div>
+              <button type="submit" class="submit-btn">Enregistrer Infos & Pub</button>
+            </form>
+          </div>
+
+          <div class="form-card" style="border-left:4px solid var(--sarcelle-clair);">
+            <h3 style="color:var(--sarcelle-fonce); margin-bottom:10px;"><i class="fa-solid fa-landmark"></i> Ajouter / Mettre à jour Bio Espace / ARCOTS</h3>
+            <form id="spaceForm">
+              <div class="form-group">
+                <label>Nom de l'espace ou ARCOTS</label>
+                <input type="text" id="spName" required placeholder="Ex: ARCOTS Rufisque" />
+              </div>
+              <div class="form-group">
+                <label>Région</label>
+                <select id="spRegion">
+                  <option>Dakar</option><option>Thiès</option><option>Diourbel</option><option>Saint-Louis</option>
+                  <option>Kaolack</option><option>Fatick</option><option>Kaffrine</option><option>Louga</option>
+                  <option>Matam</option><option>Tambacounda</option><option>Kédougou</option><option>Kolda</option>
+                  <option>Sédhiou</option><option>Ziguinchor</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Bio officielle du lieu</label>
+                <textarea id="spBio" rows="3" required placeholder="Histoire, missions, capacité, contacts..."></textarea>
+              </div>
+              <button type="submit" class="submit-btn">Enregistrer la Bio</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <h4 style="color:var(--sarcelle-fonce); margin-bottom:6px;">Régie & Rédaction</h4>
+          <p id="regieInfoText" style="font-size:12px;"><strong>Infos :</strong> Mouhamed Mbaye Garmi — 77 556 58 59</p>
+          <p id="regiePubText" style="font-size:12px; margin-top:4px;"><strong>Pub :</strong> Babacar Diaw — 76 828 78 58</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" id="nav-accueil" onclick="switchTab('accueil')"><i class="fa-solid fa-house"></i><span>Accueil</span></button>
+      <button type="button" class="nav-item" id="nav-infos" onclick="switchTab('infos')"><i class="fa-regular fa-newspaper"></i><span>Infos</span></button>
+      <button type="button" class="nav-item" id="nav-evenements" onclick="switchTab('evenements')"><i class="fa-regular fa-calendar-days"></i><span>Spectacles</span></button>
+      <button type="button" class="nav-item" id="nav-espaces" onclick="switchTab('espaces')"><i class="fa-solid fa-location-dot"></i><span>ARCOTS</span></button>
+      <button type="button" class="nav-item" id="nav-compte" onclick="switchTab('compte')"><i class="fa-solid fa-user"></i><span id="navCompteLabel">Compte</span></button>
+    </nav>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      updateDoc,
+      increment,
+      onSnapshot,
+      query,
+      orderBy,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import {
+      getStorage,
+      ref,
+      uploadBytesResumable,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8bNDx8zE4d02-_8eeS47tHaoGcb88rLE",
+      authDomain: "theatre-info-aecef.firebaseapp.com",
+      projectId: "theatre-info-aecef",
+      storageBucket: "theatre-info-aecef.firebasestorage.app",
+      messagingSenderId: "535639000035",
+      appId: "1:535639000035:web:bed923ad19acbcfb3456d6",
+      measurementId: "G-8GCMEJ6FW2"
+    };
+
+    const ADMIN_EMAILS = ["theatreinfo02@gmail.com"];
+
+    const DEFAULT_CONTACTS = {
+      infoName: "Mouhamed Mbaye Garmi",
+      infoPhone: "77 556 58 59",
+      infoWa: "221775565859",
+      pubName: "Babacar Diaw",
+      pubPhone: "76 828 78 58",
+      pubWa: "221768287858"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_) {}
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    const provider = new GoogleAuthProvider();
+
+    let isAdmin = false;
+    let currentUserLabel = "Visiteur";
+    let allPosts = [];
+    let allSpaces = [];
+    let commentsByPost = {};
+    const openCommentBoxes = new Set();
+    const viewedInSession = new Set();
+
+    function showAuthError(msg) {
+      document.getElementById("authError").textContent = msg || "";
+    }
+
+    function getLikedSet() {
+      try { return new Set(JSON.parse(localStorage.getItem("tis_likes") || "[]")); }
+      catch (_) { return new Set(); }
+    }
+    function saveLikedSet(set) {
+      localStorage.setItem("tis_likes", JSON.stringify([...set]));
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function cleanWa(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      return digits.startsWith("221") ? digits : `221${digits}`;
+    }
+
+    function renderContacts(cfg) {
+      const c = { ...DEFAULT_CONTACTS, ...(cfg || {}) };
+      const infoWa = c.infoWa || cleanWa(c.infoPhone);
+      const pubWa = c.pubWa || cleanWa(c.pubPhone);
+
+      const infoLink = document.getElementById("linkContactInfo");
+      const pubLink = document.getElementById("linkContactPub");
+      if (infoLink) {
+        infoLink.href = `https://wa.me/${infoWa}`;
+        infoLink.innerHTML = `<span><i class="fa-brands fa-whatsapp"></i> ${escapeHtml(c.infoName)} (Infos)</span><span>${escapeHtml(c.infoPhone)}</span>`;
+      }
+      if (pubLink) {
+        pubLink.href = `https://wa.me/${pubWa}`;
+        pubLink.innerHTML = `<span><i class="fa-brands fa-whatsapp"></i> ${escapeHtml(c.pubName)} (Pub)</span><span>${escapeHtml(c.pubPhone)}</span>`;
+      }
+
+      const regInfo = document.getElementById("regieInfoText");
+      const regPub = document.getElementById("regiePubText");
+      if (regInfo) regInfo.innerHTML = `<strong>Infos :</strong> ${escapeHtml(c.infoName)} — ${escapeHtml(c.infoPhone)}`;
+      if (regPub) regPub.innerHTML = `<strong>Pub :</strong> ${escapeHtml(c.pubName)} — ${escapeHtml(c.pubPhone)}`;
+
+      const activeId = document.activeElement?.id;
+      const fields = [
+        ["cfgInfoName", c.infoName],
+        ["cfgInfoPhone", c.infoPhone],
+        ["cfgPubName", c.pubName],
+        ["cfgPubPhone", c.pubPhone]
+      ];
+      fields.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && activeId !== id) el.value = val;
+      });
+    }
+
+    function unlockApp(name, contact, photoUrl, adminFlag) {
+      isAdmin = adminFlag;
+      currentUserLabel = name || contact || "Visiteur";
+      document.getElementById("googleGate").style.display = "none";
+      document.getElementById("mainApp").style.display = "flex";
+
+      const badge = document.getElementById("headerUserBadge");
+      badge.innerHTML = photoUrl
+        ? `<img src="${photoUrl}" style="width:100%;height:100%;object-fit:cover;" alt="Profil" />`
+        : `<i class="fa-solid fa-user"></i>`;
+
+      document.getElementById("profileName").textContent = currentUserLabel;
+      document.getElementById("profileContact").textContent = contact || "";
+      document.getElementById("adminBox").style.display = isAdmin ? "block" : "none";
+      document.getElementById("headerAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("navCompteLabel").textContent = isAdmin ? "Admin" : "Compte";
+      document.getElementById("adminStatusTag").textContent = isAdmin
+        ? "Mode Administrateur activé (Publication autorisée)"
+        : "Mode Visiteur (Connectez-vous avec le compte Google Admin pour publier)";
+      document.getElementById("adminStatusTag").style.color = isAdmin ? "#1B5E20" : "#666";
+
+      renderAll();
+    }
+
+    document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
+      showAuthError("Connexion Google en cours...");
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        const code = err?.code || "";
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/popup-closed-by-user" ||
+          code === "auth/cancelled-popup-request" ||
+          code === "auth/operation-not-supported-in-this-environment"
+        ) {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirErr) {
+            showAuthError("Erreur Google : " + (redirErr?.code || redirErr?.message || redirErr));
+            return;
+          }
+        }
+        showAuthError("Erreur Google : " + (code || err?.message || err));
+      }
+    });
+
+    getRedirectResult(auth).catch((err) => {
+      if (err?.code) showAuthError("Erreur redirection Google : " + err.code);
+    });
+
+    document.getElementById("btnDirectEntry").addEventListener("click", async () => {
+      const name = document.getElementById("fullNameInput").value.trim();
+      const prefix = document.getElementById("phonePrefix").value.trim() || "+221";
+      const rawPhone = document.getElementById("phoneNumber").value.replace(/\s+/g, "");
+
+      if (!name && rawPhone.length < 7) {
+        showAuthError("Entrez votre nom/prénom ou un numéro valide.");
+        return;
+      }
+
+      showAuthError("");
+      const fullPhone = rawPhone ? `${prefix} ${rawPhone}` : "";
+      const sessionData = { name: name || "Membre", phone: fullPhone };
+      localStorage.setItem("tis_member", JSON.stringify(sessionData));
+
+      try {
+        await addDoc(collection(db, "visiteurs"), { ...sessionData, lastSeen: Date.now() });
+      } catch (_) {}
+
+      unlockApp(sessionData.name, fullPhone, null, false);
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      localStorage.removeItem("tis_member");
+      try { await signOut(auth); } catch (_) {}
+      isAdmin = false;
+      document.getElementById("googleGate").style.display = "flex";
+      document.getElementById("mainApp").style.display = "none";
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const email = (user.email || "").toLowerCase();
+        const adminCheck = ADMIN_EMAILS.some(e => e.toLowerCase() === email);
+        try {
+          await setDoc(doc(db, "visiteurs", user.uid), {
+            name: user.displayName || "Membre Google",
+            email: user.email || "",
+            lastSeen: Date.now()
+          }, { merge: true });
+        } catch (_) {}
+        unlockApp(user.displayName || "Membre Google", user.email || "", user.photoURL, adminCheck);
+      } else {
+        const saved = localStorage.getItem("tis_member");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          unlockApp(parsed.name, parsed.phone, null, false);
+        }
+      }
+    });
+
+    onSnapshot(doc(db, "config", "contacts"), (snap) => {
+      renderContacts(snap.exists() ? snap.data() : DEFAULT_CONTACTS);
+    }, () => renderContacts(DEFAULT_CONTACTS));
+
+    onSnapshot(query(collection(db, "publications"), orderBy("createdAt", "desc")), (snap) => {
+      allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    }, () => {});
+
+    onSnapshot(query(collection(db, "espaces"), orderBy("name", "asc")), (snap) => {
+      allSpaces = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderSpaces();
+    }, () => {});
+
+    onSnapshot(query(collection(db, "comments"), orderBy("createdAt", "asc")), (snap) => {
+      const grouped = {};
+      snap.docs.forEach(d => {
+        const item = { id: d.id, ...d.data() };
+        if (!grouped[item.postId]) grouped[item.postId] = [];
+        grouped[item.postId].push(item);
+      });
+      commentsByPost = grouped;
+      renderAll();
+    }, () => {});
+
+    document.getElementById("pubFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      document.getElementById("fileLabelText").textContent = file
+        ? `Fichier prêt : ${file.name}`
+        : "Appuyez ici pour choisir une Photo ou Vidéo";
+    });
+
+    function renderMedia(p) {
+      const url = p.mediaUrl || p.img || "";
+      if (!url) return "";
+      const isVideo = p.mediaType === "video" || /\.(mp4|webm|mov|ogg)(\?|$)/i.test(url);
+      if (isVideo) {
+        return `<video src="${escapeHtml(url)}" class="pub-video" controls playsinline preload="metadata"></video>`;
+      }
+      return `<img src="${escapeHtml(url)}" class="pub-img" alt="${escapeHtml(p.title)}" data-action="zoom" />`;
+    }
+
+    function renderPostCard(p) {
+      const liked = getLikedSet().has(p.id);
+      const comments = commentsByPost[p.id] || [];
+      const isOpen = openCommentBoxes.has(p.id);
+
+      return `
+        <div class="news-card" data-post-id="${escapeHtml(p.id)}">
+          <div class="badges-row">
+            <span class="badge badge-type">${p.type === "actualite" ? "INFO" : "SPECTACLE"}</span>
+            <span class="badge badge-reg"><i class="fa-solid fa-map"></i> ${escapeHtml(p.region || "Sénégal")}</span>
+            <span class="badge badge-esp" data-action="filter-space" data-space="${escapeHtml(p.space || "")}">
+              <i class="fa-solid fa-location-dot"></i> ${escapeHtml(p.space || "Espace Culturel")}
+            </span>
+          </div>
+          <div>
+            <h3 style="font-size:15px; font-weight:700;">${escapeHtml(p.title)}</h3>
+            <p style="font-size:12px; color:#555; margin-top:4px;">${escapeHtml(p.desc)}</p>
+          </div>
+          ${renderMedia(p)}
+          <div class="metrics-row">
+            <span><i class="fa-regular fa-eye"></i> ${p.viewsCount || 0} vues</span>
+            <span><i class="fa-solid fa-heart"></i> ${p.likesCount || 0} j'aime • ${comments.length} commentaires</span>
+          </div>
+          <div class="pub-actions">
+            <button type="button" class="btn-mini ${liked ? "liked" : ""}" data-action="like">
+              <i class="fa-solid fa-heart"></i> J'aime
+            </button>
+            <button type="button" class="btn-mini" data-action="toggle-comments">
+              <i class="fa-regular fa-comment"></i> Commenter
+            </button>
+            ${isAdmin ? `<button type="button" class="btn-del" data-action="delete"><i class="fa-solid fa-trash"></i></button>` : ""}
+            <button type="button" class="btn-wa" data-action="share">
+              <i class="fa-brands fa-whatsapp"></i> Partager
+            </button>
+          </div>
+          <div class="comments-box ${isOpen ? "open" : ""}">
+            ${comments.map(c => `<div class="comment-item"><strong>${escapeHtml(c.author || "Membre")} :</strong> ${escapeHtml(c.text)}</div>`).join("") || `<div class="comment-item" style="color:#777;">Aucun commentaire pour le moment.</div>`}
+            <form class="comment-form" data-action="comment-form">
+              <input type="text" placeholder="Écrire un commentaire..." required />
+              <button type="submit">Envoyer</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSpaces() {
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const region = document.getElementById("regionFilter").value;
+      const list = allSpaces.filter(s => {
+        const matchReg = !region || s.region === region;
+        const matchTxt = !search || (s.name || "").toLowerCase().includes(search) || (s.bio || "").toLowerCase().includes(search) || (s.region || "").toLowerCase().includes(search);
+        return matchReg && matchTxt;
+      });
+
+      document.getElementById("espacesFeed").innerHTML = list.length
+        ? list.map(s => `
+            <div class="space-card">
+              <div class="badges-row">
+                <span class="badge badge-reg">${escapeHtml(s.region || "Sénégal")}</span>
+              </div>
+              <h3 style="font-size:15px; font-weight:800; color:var(--sarcelle-fonce);">${escapeHtml(s.name)}</h3>
+              <p class="space-bio">${escapeHtml(s.bio)}</p>
+            </div>
+          `).join("")
+        : `<p style="text-align:center; color:#777; font-size:13px; padding:16px;">Aucune bio d'espace/ARCOTS enregistrée pour ce filtre.</p>`;
+    }
+
+    window.renderAll = function() {
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const region = document.getElementById("regionFilter").value;
+
+      const filtered = allPosts.filter(p => {
+        const matchReg = !region || p.region === region;
+        const matchTxt = !search ||
+          (p.title || "").toLowerCase().includes(search) ||
+          (p.desc || "").toLowerCase().includes(search) ||
+          (p.space || "").toLowerCase().includes(search) ||
+          (p.region || "").toLowerCase().includes(search);
+        return matchReg && matchTxt;
+      });
+
+      const infos = filtered.filter(p => p.type === "actualite");
+      const events = filtered.filter(p => p.type !== "actualite");
+
+      document.getElementById("uneCount").textContent = `${filtered.length}`;
+      document.getElementById("uneFeed").innerHTML = filtered.length ? filtered.map(renderPostCard).join("") : `<p style="text-align:center; color:#777; font-size:13px; padding:16px;">Aucune publication trouvée.</p>`;
+      document.getElementById("infosFeed").innerHTML = infos.length ? infos.map(renderPostCard).join("") : `<p style="text-align:center; color:#777; font-size:13px; padding:16px;">Aucune actualité pour le moment.</p>`;
+      document.getElementById("eventsFeed").innerHTML = events.length ? events.map(renderPostCard).join("") : `<p style="text-align:center; color:#777; font-size:13px; padding:16px;">Aucun spectacle pour le moment.</p>`;
+      renderSpaces();
+    };
+
+    document.addEventListener("click", async (e) => {
+      const card = e.target.closest(".news-card");
+      if (!card) return;
+      const postId = card.dataset.postId;
+      const post = allPosts.find(p => p.id === postId);
+      if (!post) return;
+
+      if (!viewedInSession.has(postId)) {
+        viewedInSession.add(postId);
+        try { await updateDoc(doc(db, "publications", postId), { viewsCount: increment(1) }); } catch (_) {}
+      }
+
+      const actionEl = e.target.closest("[data-action]");
+      if (!actionEl) return;
+      const action = actionEl.dataset.action;
+
+      if (action === "zoom") {
+        const imgSrc = post.mediaUrl || post.img;
+        if (imgSrc) {
+          const modal = document.getElementById("photoModal");
+          const modalImg = document.getElementById("modalImg");
+          const modalCaption = document.getElementById("modalCaption");
+          modalImg.src = imgSrc;
+          modalCaption.textContent = post.title || "";
+          modal.classList.add("open");
+        }
+      } else if (action === "filter-space") {
+        document.getElementById("searchInput").value = actionEl.dataset.space || "";
+        switchTab("espaces");
+        renderAll();
+      } else if (action === "like") {
+        const likedSet = getLikedSet();
+        const delta = likedSet.has(postId) ? -1 : 1;
+        if (delta > 0) likedSet.add(postId); else likedSet.delete(postId);
+        saveLikedSet(likedSet);
+        try { await updateDoc(doc(db, "publications", postId), { likesCount: increment(delta) }); } catch (_) {}
+      } else if (action === "toggle-comments") {
+        if (openCommentBoxes.has(postId)) openCommentBoxes.delete(postId);
+        else openCommentBoxes.add(postId);
+        renderAll();
+      } else if (action === "share") {
+        const txt = encodeURIComponent(`🎭 *${post.space || "Sénégal"}*\n*${post.title || ""}*\n${post.desc || ""}\n— Théâtre Info`);
+        window.open(`https://wa.me/?text=${txt}`, "_blank", "noopener");
+      } else if (action === "delete" && isAdmin) {
+        if (confirm("Supprimer cette publication ?")) {
+          await deleteDoc(doc(db, "publications", postId));
+        }
+      }
+    });
+
+    document.addEventListener("submit", async (e) => {
+      const form = e.target.closest('[data-action="comment-form"]');
+      if (!form) return;
+      e.preventDefault();
+      const card = form.closest(".news-card");
+      const postId = card?.dataset.postId;
+      const input = form.querySelector("input");
+      const text = input.value.trim();
+      if (!postId || !text) return;
+
+      await addDoc(collection(db, "comments"), {
+        postId,
+        author: currentUserLabel,
+        text,
+        createdAt: Date.now()
+      });
+      input.value = "";
+      openCommentBoxes.add(postId);
+    });
+
+    function uploadMediaFile(file) {
+      return new Promise((resolve, reject) => {
+        const progressWrap = document.getElementById("uploadProgressWrap");
+        const progressBar = document.getElementById("uploadProgressBar");
+        progressWrap.style.display = "block";
+        progressBar.style.width = "0%";
+
+        const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const storageRef = ref(storage, `publications/${safeName}`);
+        const task = uploadBytesResumable(storageRef, file);
+
+        task.on(
+          "state_changed",
+          (snap) => {
+            const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+            progressBar.style.width = `${pct}%`;
+          },
+          (err) => reject(err),
+          async () => {
+            const url = await getDownloadURL(task.snapshot.ref);
+            resolve({
+              url,
+              mediaType: file.type.startsWith("video/") ? "video" : "image"
+            });
+          }
+        );
+      });
+    }
+
+    document.getElementById("publishForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      const submitBtn = document.getElementById("btnSubmitPub");
+      const fileInput = document.getElementById("pubFile");
+      const file = fileInput.files[0];
+      let mediaUrl = document.getElementById("pubUrl").value.trim();
+      let mediaType = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(mediaUrl) ? "video" : "image";
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = file ? "Envoi de la photo/vidéo..." : "Publication...";
+
+      try {
+        if (file) {
+          const uploaded = await uploadMediaFile(file);
+          mediaUrl = uploaded.url;
+          mediaType = uploaded.mediaType;
+        }
+
+        await addDoc(collection(db, "publications"), {
+          type: document.getElementById("pubType").value,
+          region: document.getElementById("pubRegion").value,
+          space: document.getElementById("pubSpace").value.trim(),
+          title: document.getElementById("pubTitle").value.trim(),
+          desc: document.getElementById("pubDesc").value.trim(),
+          img: mediaType === "image" ? mediaUrl : "",
+          mediaUrl,
+          mediaType: mediaUrl ? mediaType : "",
+          likesCount: 0,
+          viewsCount: 0,
+          createdAt: Date.now()
+        });
+
+        e.target.reset();
+        document.getElementById("fileLabelText").textContent = "Appuyez ici pour choisir une Photo ou Vidéo";
+        document.getElementById("uploadProgressWrap").style.display = "none";
+        switchTab("accueil");
+      } catch (err) {
+        alert("Erreur lors de la publication : " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Publier maintenant";
+      }
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      const infoName = document.getElementById("cfgInfoName").value.trim();
+      const infoPhone = document.getElementById("cfgInfoPhone").value.trim();
+      const pubName = document.getElementById("cfgPubName").value.trim();
+      const pubPhone = document.getElementById("cfgPubPhone").value.trim();
+
+      try {
+        await setDoc(doc(db, "config", "contacts"), {
+          infoName,
+          infoPhone,
+          infoWa: cleanWa(infoPhone),
+          pubName,
+          pubPhone,
+          pubWa: cleanWa(pubPhone),
+          updatedAt: Date.now()
+        }, { merge: true });
+        alert("Place de Pub (Infos & Pub) enregistrée !");
+      } catch (err) {
+        alert("Erreur lors de l'enregistrement : " + err.message);
+      }
+    });
+
+    document.getElementById("spaceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const name = document.getElementById("spName").value.trim();
+      const region = document.getElementById("spRegion").value;
+      const bio = document.getElementById("spBio").value.trim();
+      const docId = `${region}_${name}`.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+
+      await setDoc(doc(db, "espaces", docId), { name, region, bio, updatedAt: Date.now() }, { merge: true });
+      e.target.reset();
+      switchTab("espaces");
+    });
+
+    window.openHelpModal = () => document.getElementById("helpModal").classList.add("open");
+    window.closeHelpModal = () => document.getElementById("helpModal").classList.remove("open");
+    window.closePhotoModal = () => document.getElementById("photoModal").classList.remove("open");
+
+    window.switchTab = function(tab) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+    };
+  </script>
+</body>
+</html>
