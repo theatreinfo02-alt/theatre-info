@@ -992,6 +992,65 @@
       document.getElementById("view-" + tab).classList.add("active");
       document.getElementById("nav-" + tab).classList.add("active");
     };
-  </script>
+  </script>   <script>
+(function () {
+  function estAdmin() {
+    return Boolean(window.isAdmin || localStorage.getItem("isAdmin") === "true");
+  }
+
+  function dindiPhoto(photoUrl) {
+    if (!photoUrl || !window.supabaseClient) return Promise.resolve();
+    const party = photoUrl.split("/storage/v1/object/public/")[1];
+    if (!party) return Promise.resolve();
+    const [bucket, ...rest] = party.split("/");
+    return window.supabaseClient.storage.from(bucket).remove([rest.join("/")]);
+  }
+
+  window.supprimerTout = async function (id, photoUrl) {
+    if (!estAdmin()) return;
+    if (!confirm("Supprimer carte bi ak foto bi ?")) return;
+
+    await dindiPhoto(photoUrl);
+
+    if (window.supabaseClient) {
+      await window.supabaseClient.from("items").delete().eq("id", id);
+    }
+
+    const cle = "theatre_items";
+    const liste = JSON.parse(localStorage.getItem(cle) || "[]").filter((x) => String(x.id) !== String(id));
+    localStorage.setItem(cle, JSON.stringify(liste));
+
+    if (typeof renderListe === "function") renderListe();
+    location.reload();
+  };
+
+  function yokkBoutonSupprimer() {
+    if (!estAdmin()) return;
+
+    const cartes = document.querySelectorAll("article, .card, .carte, .item");
+    cartes.forEach((carte) => {
+      if (carte.querySelector(".btn-sup-auto")) return;
+      const img = carte.querySelector("img");
+      const id = carte.dataset.id || carte.getAttribute("data-id") || carte.textContent.trim().slice(0, 40);
+      const photoUrl = img ? img.src : "";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-sup-auto";
+      btn.textContent = "🗑️ Supprimer";
+      btn.style.cssText = "background:#d9534f;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;margin-top:8px;";
+      btn.onclick = () => window.supprimerTout(id, photoUrl);
+      carte.appendChild(btn);
+    });
+  }
+
+  const obs = new MutationObserver(yokkBoutonSupprimer);
+  document.addEventListener("DOMContentLoaded", () => {
+    yokkBoutonSupprimer();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
 </body>
-</html>
+</html> 
