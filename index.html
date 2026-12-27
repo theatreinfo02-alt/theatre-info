@@ -992,29 +992,28 @@
       document.getElementById("view-" + tab).classList.add("active");
       document.getElementById("nav-" + tab).classList.add("active");
     };
-  </script>   <script>
+  </script>  <script>
 (function () {
   function estAdmin() {
     return Boolean(window.isAdmin || localStorage.getItem("isAdmin") === "true");
   }
 
-  function dindiPhoto(photoUrl) {
-    if (!photoUrl || !window.supabaseClient) return Promise.resolve();
-    const party = photoUrl.split("/storage/v1/object/public/")[1];
-    if (!party) return Promise.resolve();
-    const [bucket, ...rest] = party.split("/");
-    return window.supabaseClient.storage.from(bucket).remove([rest.join("/")]);
+  async function dindiFirebase(collectionName, id) {
+    if (!id) return;
+    if (window.db && window.firebaseDeleteDoc && window.firebaseDoc) {
+      try {
+        await window.firebaseDeleteDoc(window.firebaseDoc(window.db, collectionName, String(id)));
+      } catch (err) {
+        console.warn("Firebase deleteDoc erreur:", err);
+      }
+    }
   }
 
   window.supprimerTout = async function (id, photoUrl) {
     if (!estAdmin()) return;
     if (!confirm("Supprimer carte bi ak foto bi ?")) return;
 
-    await dindiPhoto(photoUrl);
-
-    if (window.supabaseClient) {
-      await window.supabaseClient.from("items").delete().eq("id", id);
-    }
+    await dindiFirebase("publications", id);
 
     const cle = "theatre_items";
     const liste = JSON.parse(localStorage.getItem(cle) || "[]").filter((x) => String(x.id) !== String(id));
@@ -1050,7 +1049,7 @@
     obs.observe(document.body, { childList: true, subtree: true });
   });
 })();
-</script>
+</script>  
 
 </body>
 </html> 
