@@ -1,13 +1,25 @@
 {
-  "name": "Theatre Info",
-  "short_name": "Theatre Info",
-  "start_url": "/theatre-info/",
+  "name": "Théâtre Info",
+  "short_name": "T.I",
+  "description": "Actualités, spectacles et informations du théâtre.",
   "scope": "/theatre-info/",
+  "start_url": "/theatre-info/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#8b0000",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon-192.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
   ]
 }
